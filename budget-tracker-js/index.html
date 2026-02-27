@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Budget Tracker System</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f7fa;
+        }
+        .card {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h2 class="text-center mt-4">Budget Tracker System</h2>
+
+    <!-- ================= BUDGET FORM ================= -->
+    <div class="card p-3">
+        <h5>Set Total Budget</h5>
+        <input type="number" id="budgetInput" class="form-control mb-2" placeholder="Enter Total Budget">
+        <button class="btn btn-success" onclick="setBudget()">Set Budget</button>
+    </div>
+
+    <!-- ================= SUMMARY ================= -->
+    <div class="card p-3 text-center">
+        <h5>Total Budget: ₹ <span id="totalBudget">0</span></h5>
+        <h5>Total Expense: ₹ <span id="totalExpense">0</span></h5>
+        <h4>Remaining Balance: ₹ <span id="remaining">0</span></h4>
+    </div>
+
+    <!-- ================= EXPENSE FORM ================= -->
+    <div class="card p-3">
+        <h5>Add Expense</h5>
+
+        <input type="date" id="date" class="form-control mb-2">
+        <input type="text" id="desc" class="form-control mb-2" placeholder="Description">
+        <input type="number" id="amount" class="form-control mb-2" placeholder="Amount">
+
+        <button class="btn btn-primary" onclick="addExpense()">Add Expense</button>
+    </div>
+
+    <!-- ================= EXPENSE LIST ================= -->
+    <div class="card p-3">
+        <h5>Expense List</h5>
+
+        <table class="table table-bordered mt-2">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="expenseList"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    // ================= DATA =================
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    let budget = Number(localStorage.getItem("budget")) || 0;
+
+    document.getElementById("totalBudget").innerText = budget;
+
+    // ================= SET BUDGET =================
+    function setBudget() {
+        let input = document.getElementById("budgetInput").value;
+
+        if (input === "") {
+            alert("Enter budget amount");
+            return;
+        }
+
+        budget = Number(input);
+        localStorage.setItem("budget", budget);
+
+        document.getElementById("totalBudget").innerText = budget;
+        document.getElementById("budgetInput").value = "";
+
+        showExpenses();
+    }
+
+    // ================= ADD EXPENSE =================
+    function addExpense() {
+        let date = document.getElementById("date").value;
+        let desc = document.getElementById("desc").value;
+        let amount = document.getElementById("amount").value;
+
+        if (date === "" || desc === "" || amount === "") {
+            alert("Please fill all fields");
+            return;
+        }
+
+        let expense = {
+            date: date,
+            desc: desc,
+            amount: Number(amount)
+        };
+
+        expenses.push(expense);
+        localStorage.setItem("expenses", JSON.stringify(expenses));
+
+        document.getElementById("date").value = "";
+        document.getElementById("desc").value = "";
+        document.getElementById("amount").value = "";
+
+        showExpenses();
+    }
+
+    // ================= SHOW EXPENSES =================
+    function showExpenses() {
+        let list = "";
+        let total = 0;
+
+        for (let i = 0; i < expenses.length; i++) {
+            list += `
+                <tr>
+                    <td>${expenses[i].date}</td>
+                    <td>${expenses[i].desc}</td>
+                    <td>₹ ${expenses[i].amount}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="deleteExpense(${i})">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `;
+            total += expenses[i].amount;
+        }
+
+        document.getElementById("expenseList").innerHTML = list;
+        document.getElementById("totalExpense").innerText = total;
+        document.getElementById("remaining").innerText = budget - total;
+    }
+
+    // ================= DELETE EXPENSE =================
+    function deleteExpense(index) {
+        expenses.splice(index, 1);
+        localStorage.setItem("expenses", JSON.stringify(expenses));
+        showExpenses();
+    }
+
+    showExpenses();
+</script>
+
+</body>
+</html>
